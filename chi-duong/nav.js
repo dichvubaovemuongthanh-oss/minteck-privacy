@@ -74,13 +74,13 @@ window.Nav = (() => {
   const route = async (from, to, mode, heading, single) => {
     const M = CONFIG.modes[mode], loc = (p, h) => ({ lon: +p[0].toFixed(6), lat: +p[1].toFixed(6), ...(h != null ? { heading: Math.round(h), heading_tolerance: 60 } : {}) });
     const body = { locations: [loc(from, heading), loc(to)], costing: M.costing, units: 'kilometers', ...(single ? {} : { alternates: 2 }) };
-    if (mode === 'truck') body.costing_options = { truck: CONFIG.truck };
+    if (mode === 'truck') body.costing_options = { [M.costing]: CONFIG.truck };
     try {
       const j = await get(CONFIG.route + '?json=' + encodeURIComponent(JSON.stringify(body)));
       return [j.trip, ...(j.alternates || []).map((a) => a.trip)].map(fromValhalla);
     } catch (e) {
       if (e.status === 400) throw Object.assign(new Error('noroute'), { noroute: true });
-      const base = CONFIG.routeBackup[mode]; if (!base) throw e;
+      const base = CONFIG.routeBackup[M.costing === 'auto' ? 'car' : mode]; if (!base) throw e;
       const j = await get(`${base}/route/v1/driving/${from.map((v) => v.toFixed(6))};${to.map((v) => v.toFixed(6))}?overview=full&geometries=geojson&steps=true${single ? '' : '&alternatives=2'}`);
       if (!j.routes?.length) throw Object.assign(new Error('noroute'), { noroute: true });
       return j.routes.map(fromOsrm);

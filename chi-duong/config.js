@@ -8,13 +8,14 @@ window.CONFIG = {
   route: 'https://valhalla1.openstreetmap.de/route',
   // Dự phòng khi máy chủ chính lỗi. Chỉ có ô tô và đi bộ.
   routeBackup: { car: 'https://routing.openstreetmap.de/routed-car', walk: 'https://routing.openstreetmap.de/routed-foot' },
-  // Bán tải chở 750 kg (tấn, mét). Tải trọng do chủ xe cho biết; kích thước và tổng khối lượng là cỡ phổ biến, sửa theo đăng kiểm.
-  // Vẫn tính theo luật xe tải để tránh đường có biển cấm tải. Chở hàng cao hơn nóc xe thì tăng height.
-  truck: { weight: 3, height: 1.9, width: 1.9, length: 5.4, axle_load: 1.9, axle_count: 2, low_class_penalty: 0, low_class_factor: 1 },
+  // Bán tải chở 750 kg (tấn, mét). Kích thước và khối lượng toàn bộ là cỡ phổ biến, sửa theo đăng kiểm.
+  // Tính như ô tô con: Nghị định 241/2026 áp dụng cho bán tải cabin kép, khối lượng toàn bộ đến 3,5 tấn.
+  // Xe cabin đơn hoặc nặng hơn: đổi costing của truck bên dưới thành 'truck'.
+  truck: { weight: 3, height: 1.9, width: 1.9, length: 5.4 },
   modes: {
     moto:  { label: 'Xe máy', costing: 'motor_scooter' },
     car:   { label: 'Ô tô', costing: 'auto' },
-    truck: { label: 'Bán tải', costing: 'truck' },
+    truck: { label: 'Bán tải', costing: 'auto' },
     walk:  { label: 'Đi bộ', costing: 'pedestrian' },
   },
 };
