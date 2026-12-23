@@ -48,7 +48,7 @@ window.mapStyle = () => {
           'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.7, ['coalesce', ['get', 'render_min_height'], 0]],
           'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.7, ['coalesce', ['get', 'render_height'], 6]] } },
       { id: 'poi', type: 'symbol', source: S, 'source-layer': 'poi', minzoom: 15.5, filter: ['<=', ['get', 'rank'], 12], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-max-width': 8, 'text-padding': 14 }, paint: text('#5B7076') },
-      { id: 'places', type: 'symbol', source: S, 'source-layer': 'place', filter: cls('city', 'town', 'village', 'suburb', 'quarter', 'province'),
+      { id: 'places', type: 'symbol', maxzoom: 15.2, source: S, 'source-layer': 'place', filter: cls('city', 'town', 'village', 'suburb', 'quarter', 'province'),
         layout: { 'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 19, 'town', 16, 13], 'text-max-width': 8 }, paint: text(C.deep) },
     ],
   };
