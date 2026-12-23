@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phác Đường</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="App chỉ đường trên bản đồ thật, vẽ theo kiểu phác thành phố.">
+<meta name="theme-color" content="#FBFAF6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phác Đường">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+<div id="map" aria-label="Bản đồ"></div>
+<div id="ink" aria-hidden="true"></div>
+<div id="splash" aria-hidden="true"><svg viewBox="-104 -104 208 208"><use href="#logo" x="-104" y="-104" width="208" height="208"/></svg></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="-104 -104 208 208">
+<path fill="#07A283" d="M-100 0-50-86.6 50-86.6 0 0z"/><path fill="#024450" d="M-100 0 0 0 50 86.6-50 86.6z"/><path fill="#F0EE12" d="M50-86.6 100 0 0 0z"/><path fill="#A3E772" d="M0 0 100 0 50 86.6z"/></symbol></svg>
+
+<header id="banner" role="status" aria-live="polite"><span id="turn"></span><div><b id="big"></b><span id="small"></span></div></header>
+<div id="next"></div>
+
+<div id="tools">
+  <button id="mute" aria-label="Tắt giọng đọc" aria-pressed="false"></button>
+  <button id="recenter" aria-label="Về vị trí của tôi"></button>
+</div>
+
+<section id="sheet">
+  <div class="pane" data-pane="home">
+    <button id="open" class="field"><span class="i" data-i="search"></span>Bạn muốn đi đâu?</button>
+    <div id="recent"></div>
+    <p class="hint">Hoặc nhấn giữ một điểm trên bản đồ để chọn làm nơi đến.</p>
+  </div>
+
+  <div class="pane" data-pane="place">
+    <h2 id="pname"></h2><p id="paddr" class="sub"></p>
+    <div class="row"><button id="go" class="main">Đường đi tới đây</button><button id="share" class="soft">Gửi địa điểm</button></div>
+    <button class="x" data-close aria-label="Đóng"></button>
+  </div>
+
+  <div class="pane" data-pane="route">
+    <div id="ends"><i></i><button id="from"></button><button id="to"></button><button id="swap" aria-label="Đổi chiều"></button></div>
+    <div id="modes" role="radiogroup" aria-label="Phương tiện"></div>
+    <div id="result" aria-live="polite"></div>
+    <div class="row" id="acts"><button id="start" class="main">Bắt đầu đi</button><button id="preview" class="soft">Xem trước</button><button id="list" class="soft">Các chặng</button></div>
+    <ol id="steps" hidden></ol>
+    <button class="x" data-close aria-label="Đóng"></button>
+  </div>
+
+  <div class="pane" data-pane="drive">
+    <div id="trail"><i></i><b></b></div>
+    <div class="nums"><div><b id="eta"></b><span id="etal">đến nơi</span></div><div><b id="left"></b><span>thời gian</span></div><div><b id="dist"></b><span>còn lại</span></div><button id="stop">Dừng</button></div>
+  </div>
+
+  <div class="pane" data-pane="done">
+    <div class="arr"><svg viewBox="-104 -104 208 208"><use href="#logo" x="-104" y="-104" width="208" height="208"/></svg><div><h2>Đã tới nơi</h2><p id="dname" class="sub"></p></div></div>
+    <button id="finish" class="main">Xong</button>
+  </div>
+</section>
+
+<section id="search" hidden aria-label="Tìm địa điểm">
+  <div class="bar"><button id="back" aria-label="Quay lại"></button><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" placeholder="Tên đường, địa điểm, link hoặc tọa độ"></div>
+  <div id="hits"></div>
+</section>
+<div id="toast" role="alert"></div>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="config.js"></script>
+<script src="map-style.js"></script>
+<script src="vehicle.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
