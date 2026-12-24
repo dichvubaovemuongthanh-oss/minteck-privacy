@@ -31,7 +31,7 @@
       gl.enableVertexAttribArray(A('p')); gl.vertexAttribPointer(A('p'), 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(A('q')); gl.vertexAttribPointer(A('q'), 2, gl.FLOAT, false, 20, 12);
       this.inst = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.inst); gl.enableVertexAttribArray(A('i')); gl.vertexAttribPointer(A('i'), 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(A('i'), 1);
       gl.bindVertexArray(null);
-      let last = 0; const check = () => { const t = performance.now(); if (t - last < 500) return; last = t; this.refresh(); };
+      let last = 0; const check = () => { const t = performance.now(); if (t - last < 1200) return; last = t; this.refresh(); };
       map.on('move', check); map.on('idle', () => this.refresh()); map.on('sourcedata', (e) => { if (e.sourceId === 'omt' && e.tile) this.stale = true; });
     }
     setRoute(pts) { this.route = pts; this.at = null; this.refresh(); }
