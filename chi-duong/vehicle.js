@@ -51,7 +51,7 @@
       const g = this.buf[this.kind] ||= (() => { const q = build(M[this.kind]); return { tri: this.make(gl, q.tri), ln: this.make(gl, q.ln) }; })();
       const mc = maplibregl.MercatorCoordinate.fromLngLat(this.pos, 0), u = mc.meterInMercatorCoordinateUnits();
       const mpp = 40075016.7 * Math.cos(this.pos[1] * Math.PI / 180) / (512 * 2 ** this.map.getZoom());
-      const s = u * this.pop * Math.max(mpp * (this.kind === 'walk' ? 15 : 11), .9), b = this.bearing * Math.PI / 180, co = Math.cos(b) * s, si = Math.sin(b) * s;
+      const s = u * this.pop * Math.max(mpp * (this.kind === 'walk' ? 17 : 14), .9), b = this.bearing * Math.PI / 180, co = Math.cos(b) * s, si = Math.sin(b) * s;
       // trục y của Mercator hướng xuống nam
       const model = [co, si, 0, 0, si, -co, 0, 0, 0, 0, s, 0, mc.x, mc.y, 0, 1];
       gl.useProgram(this.prog);

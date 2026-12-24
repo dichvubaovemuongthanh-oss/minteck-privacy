@@ -54,7 +54,7 @@ const wave = (at) => { if (calm) return; const i = $('ink'), p = map.project(at)
 $('ink').className = 'on';
 const intro = () => {
   $('splash').classList.add('go'); setTimeout(() => $('splash').remove(), 600);
-  setTimeout(() => { $('ink').className = ''; wave(map.getCenter()); if (S.view === 'home') map.flyTo({ zoom: 15.9, pitch: 52, bearing: -18, duration: calm ? 0 : 2400, padding: { top: 0, bottom: sheetH(), left: 0, right: 0 } }); }, 380);
+  setTimeout(() => { $('ink').className = ''; wave(map.getCenter()); if (S.view === 'home') map.flyTo({ zoom: 16.9, pitch: 58, bearing: -18, duration: calm ? 0 : 2400, padding: { top: 0, bottom: sheetH(), left: 0, right: 0 } }); }, 380);
 };
 const idle = new Promise((r) => { map.once('idle', r); setTimeout(r, 4500); });
 Promise.all([idle, new Promise((r) => setTimeout(r, 500))]).then(async () => {
@@ -71,7 +71,7 @@ const locate = () => S.me && performance.now() - S.me.t < 20000 ? Promise.resolv
 $('recenter').onclick = async () => {
   S.follow = true; $('recenter').classList.remove('off');
   if (S.view === 'drive') return;
-  try { map.flyTo({ center: await locate(), zoom: 16.2, pitch: 52, duration: 1300 }); } catch (e) { toast(e.message); }
+  try { map.flyTo({ center: await locate(), zoom: 17.2, pitch: 58, duration: 1300 }); } catch (e) { toast(e.message); }
 };
 
 // ---------- tìm địa điểm
@@ -103,7 +103,7 @@ map.on('touchstart', press); map.on('mousedown', press); for (const k of ['touch
 
 const openPlace = (p, still) => {
   S.cur = p; $('pname').textContent = p.name; $('paddr').textContent = p.addr || ''; show('place'); pinTo.setLngLat(p.at).addTo(map);
-  if (!still) map.flyTo({ center: p.at, zoom: 16.3, pitch: 52, duration: calm ? 0 : 1700, padding: { top: 60, bottom: sheetH(), left: 0, right: 0 } });
+  if (!still) map.flyTo({ center: p.at, zoom: 17.2, pitch: 58, duration: calm ? 0 : 1700, padding: { top: 60, bottom: sheetH(), left: 0, right: 0 } });
 };
 $('go').onclick = () => { S.to = S.cur; S.from = ME; remember(S.cur); show('route'); plan(); };
 $('share').onclick = async () => {
@@ -168,7 +168,7 @@ const begin = (sim) => {
   const r = cur(); if (!r) return; show('drive'); S.follow = true; $('recenter').classList.remove('off'); [meDot, pinFrom, rings].forEach((m) => m.remove());
   map.getSource('alt')?.setData(fc()); draw(); car.kind = S.mode;
   const c = map.getCenter();
-  S.drive = { r, sim, s: 0, target: 0, v: 0, tFix: performance.now(), i: 1, said: {}, off: 0, offT: 0, last: 0, t0: performance.now(), t: performance.now(), dur: Math.min(55, Math.max(14, r.len / 90)), cam: { c: [c.lng, c.lat], z: map.getZoom(), p: map.getPitch(), b: map.getBearing() }, bear: r.path.dir(0) };
+  S.drive = { r, sim, s: 0, target: 0, v: 0, tFix: performance.now(), i: 1, said: {}, off: 0, offT: 0, last: 0, t0: performance.now(), t: performance.now(), dur: Math.min(90, Math.max(16, r.len / 55)), cam: { c: [c.lng, c.lat], z: map.getZoom(), p: map.getPitch(), b: map.getBearing() }, bear: r.path.dir(0) };
   map.stop(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 };
 const mix = (a, b, k) => a + (b - a) * k, turnMix = (a, b, k) => a + ((b - a + 540) % 360 - 180) * k;
@@ -179,10 +179,10 @@ const loop = (now) => {
     const goal = Math.min(path.len, D.target + D.v * Math.min(2.5, (now - D.tFix) / 1000)), d = goal - D.s; if (d > 0 || d < -25) D.s += d * (1 - Math.exp(-dt * 2.6)); }
   const p = path.at(D.s), k = (q) => (calm ? 1 : 1 - Math.exp(-dt * q)), look = Math.max(14, Math.min(120, D.v * .8));
   D.bear = turnMix(D.bear, path.dir(D.s, look), k(D.sim ? 4 : 3)); car.pos = p; car.bearing = D.bear; car.pop = Math.min(1, (now - D.t0) / 450);
-  const far = map.getCanvas().clientHeight * 2 * 73000 / 1.6, z = Math.max(12.4, Math.min(S.mode === 'walk' ? 17.8 : 17.1, Math.log2(far / Math.max(8, D.v * (D.sim ? 3.2 : 30)))));
+  const far = map.getCanvas().clientHeight * 2 * 73000 / 1.6, z = Math.max(12.4, Math.min(S.mode === 'walk' ? 18.8 : 18.4, Math.log2(far / Math.max(8, D.v * (D.sim ? 2.2 : 16)))));
   if (S.follow) {
     const m = D.cam, q = Math.min(1, (now - D.t0) / 1800), ease = q * q * (3 - 2 * q);
-    m.z = mix(m.z, z, k(1.8)); m.p = mix(m.p, 58, k(1.8)); m.b = turnMix(m.b, D.bear + 7 * Math.sin(now / 5200), k(1.9)); m.c = [mix(m.c[0], p[0], ease), mix(m.c[1], p[1], ease)];
+    m.z = mix(m.z, z, k(1.8)); m.p = mix(m.p, 63, k(1.8)); m.b = turnMix(m.b, D.bear + 7 * Math.sin(now / 5200), k(1.9)); m.c = [mix(m.c[0], p[0], ease), mix(m.c[1], p[1], ease)];
     map.jumpTo({ center: m.c, zoom: m.z, pitch: m.p, bearing: m.b, padding: { top: innerHeight * .34, bottom: sheetH(), left: 0, right: 0 } });
   } else { const c = map.getCenter(); D.cam = { c: [c.lng, c.lat], z: map.getZoom(), p: map.getPitch(), b: map.getBearing() }; D.t0 = Math.max(D.t0, D.sim ? 0 : now - 900); map.triggerRepaint(); }
   if (now - D.last > 180) { D.last = now; hud(D); }
@@ -207,7 +207,7 @@ const stopDrive = () => { S.drive = null; cancelAnimationFrame(raf); if (watch !
 const arrive = (D) => {
   const sim = D.sim, end = D.r.path.pts.at(-1); stopDrive(); if (sim) { show('route'); car.pos = null; draw(); if (S.me && S.from.me) meDot.setLngLat(S.me.p).addTo(map); fit(); return; }
   $('next').classList.remove('on'); $('turn').dataset.k = 'flag'; $('turn').replaceChildren(icon('flag')); $('big').textContent = 'Đã tới nơi'; $('small').textContent = S.to.name; $('dname').textContent = S.to.name;
-  show('done'); say('Đã tới nơi'); rings.setLngLat(end).addTo(map); map.easeTo({ center: end, zoom: 17.2, pitch: 60, bearing: map.getBearing() + 70, duration: calm ? 0 : 6000, padding: { top: 120, bottom: sheetH(), left: 0, right: 0 } });
+  show('done'); say('Đã tới nơi'); rings.setLngLat(end).addTo(map); map.easeTo({ center: end, zoom: 18.2, pitch: 62, bearing: map.getBearing() + 70, duration: calm ? 0 : 6000, padding: { top: 120, bottom: sheetH(), left: 0, right: 0 } });
 };
 $('finish').onclick = reset;
 $('stop').onclick = () => { stopDrive(); show('route'); car.pos = null; draw(); if (S.me) meDot.setLngLat(S.me.p).addTo(map); fit(); };

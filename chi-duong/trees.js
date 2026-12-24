@@ -50,7 +50,7 @@
       const free = (x, y) => Math.abs(x) < R && Math.abs(y) < R && !busy[Math.floor((y + R) / S) * N + Math.floor((x + R) / S)];
       const roads = q('transportation', ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['match', ['get', 'class'], Object.keys(HALF), true, false]]).flatMap((f) => (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : []).map((l) => ({ k: f.properties.class, bridge: f.properties.brunnel === 'bridge', l: l.map(xy) })));
       for (const r of roads) walk(r.l, 4, (x, y) => mark(x, y, HALF[r.k] - 1));
-      if (this.route) walk(this.route.map(xy), 4, (x, y) => mark(x, y, 17));
+      if (this.route) walk(this.route.map(xy), 4, (x, y) => mark(x, y, 12));
       const water = polys(q('water')), green = polys([...q('landcover', ['match', ['get', 'class'], ['grass', 'wood'], true, false]), ...q('park')]);
       const out = [], used = new Set(), gx = Math.round(o[0] * 1e5 / 13), gy = Math.round(o[1] * 1e5 / 13);
       const put = (x, y, size) => { // khoá theo toạ độ thật nên cây đứng yên khi bản đồ dịch
