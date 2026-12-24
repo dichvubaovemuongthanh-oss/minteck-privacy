@@ -1,6 +1,6 @@
 // Bản đồ kiểu phác mực: gần như đơn sắc để tuyến đường nổi nhất khung.
 window.C = {
-  paper: '#FBFAF6', ink: '#2A2D30', road: '#FFFFFF', casing: '#8E9194', wall: '#EFE8DC',
+  paper: '#FBFAF6', ink: '#2A2D30', road: '#FFFFFF', casing: '#8E9194', wall: '#EFE8DC', roof: '#FBF7EF',
   grass: '#DDEBC6', tree: '#C3DDA2', water: '#A9DCE2', deep: '#024450', night: '#01262E',
   route: '#00A67C', done: '#A6DCCB', alt: '#9FB3B2', yellow: '#F0EE12', lime: '#A3E772', teal: '#07A283',
 };
@@ -23,6 +23,12 @@ window.mapStyle = () => {
     road('big', big, [5, .6, 12, 3.6, 17, 25, 19, 54], 5, 2.2)];
   const text = (color, halo = C.paper) => ({ 'text-color': color, 'text-halo-color': halo, 'text-halo-width': 1.6 });
   const name = ['coalesce', ['get', 'name:vi'], ['get', 'name']];
+  // nhà: xa thì tường trơn, gần thì có cửa sổ; lớp mái mỏng che hoạ tiết trên nóc
+  const rise = (h) => ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.7, h], H = ['coalesce', ['get', 'render_height'], 6], B = ['coalesce', ['get', 'render_min_height'], 0];
+  const block = (id, min, max, paint, base = rise(B), top = rise(H)) => ({ id, type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: min, maxzoom: max, filter: ['!=', ['get', 'hide_3d'], true],
+    paint: { 'fill-extrusion-opacity': .9, 'fill-extrusion-vertical-gradient': true, 'fill-extrusion-base': base, 'fill-extrusion-height': top, ...paint } });
+  const houses = [block('houses-far', 14.4, 15.4, { 'fill-extrusion-color': C.wall }), block('houses', 15.4, 24, { 'fill-extrusion-pattern': 'windows' }),
+    block('roofs', 15.4, 24, { 'fill-extrusion-color': C.roof, 'fill-extrusion-opacity': 1 }, rise(H), rise(['+', H, .5]))];
   return {
     version: 8, glyphs: CONFIG.glyphs,
     light: { anchor: 'map', position: [1.3, 215, 38], color: '#fff', intensity: .32 },
@@ -43,10 +49,7 @@ window.mapStyle = () => {
       // tuyến đường được chèn ngay trước lớp này
       { id: 'names', type: 'symbol', source: S, 'source-layer': 'transportation_name', minzoom: 13, layout: { 'symbol-placement': 'line', 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': z(13, 10, 17, 14) }, paint: text('#4B5154') },
       // nhà mọc lên khi máy lao xuống
-      { id: 'houses', type: 'fill-extrusion', source: S, 'source-layer': 'building', minzoom: 14.4, filter: ['!=', ['get', 'hide_3d'], true],
-        paint: { 'fill-extrusion-color': C.wall, 'fill-extrusion-opacity': .82, 'fill-extrusion-vertical-gradient': true,
-          'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.7, ['coalesce', ['get', 'render_min_height'], 0]],
-          'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 14.4, 0, 15.7, ['coalesce', ['get', 'render_height'], 6]] } },
+      ...houses,
       { id: 'poi', type: 'symbol', source: S, 'source-layer': 'poi', minzoom: 15.5, filter: ['<=', ['get', 'rank'], 12], layout: { 'text-field': name, 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-max-width': 8, 'text-padding': 14 }, paint: text('#5B7076') },
       { id: 'places', type: 'symbol', maxzoom: 15.2, source: S, 'source-layer': 'place', filter: cls('city', 'town', 'village', 'suburb', 'quarter', 'province'),
         layout: { 'text-field': name, 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 19, 'town', 16, 13], 'text-max-width': 8 }, paint: text(C.deep) },

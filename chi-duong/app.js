@@ -24,7 +24,8 @@ const last = store.get('last', null), hash = location.hash.match(/^#to=(-?[\d.]+
 const map = new maplibregl.Map({ container: 'map', style: mapStyle(), center: last || CONFIG.center, zoom: 12.6, pitch: 0, maxPitch: 68, attributionControl: false, fadeDuration: 150, pixelRatio: Math.min(devicePixelRatio, 2) });
 map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Tìm đường: Valhalla / FOSSGIS · Tìm kiếm: Photon · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Báo lỗi bản đồ</a>' }), 'bottom-left');
 map.touchZoomRotate.enableRotation();
-const car = new Vehicle(); let ready = false, bad = false;
+map.on('styleimagemissing', (e) => { if (e.id === 'windows' && !map.hasImage('windows')) map.addImage('windows', windowPattern(), { pixelRatio: 2 }); });
+const car = new Vehicle(), trees = new Trees(); let ready = false, bad = false;
 const fc = (...f) => ({ type: 'FeatureCollection', features: f }), line = (c, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'LineString', coordinates: c } });
 map.on('error', (e) => { if (!bad && e.sourceId === 'omt') { bad = true; toast('Chưa tải được bản đồ. Kiểm tra mạng rồi mở lại.'); } });
 map.on('load', () => {
@@ -38,7 +39,7 @@ map.on('load', () => {
   add('route-ink', 'route', { 'line-color': C.deep, 'line-width': w(1.35) }); add('route', 'route', { 'line-color': C.route, 'line-width': w(1) });
   add('done', 'done', { 'line-color': C.done, 'line-width': w(1) });
   map.addLayer({ id: 'chev', type: 'symbol', source: 'route', layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'chev', 'icon-size': ['interpolate', ['linear'], ['zoom'], 12, .5, 17, .9], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map' } }, 'names');
-  map.addLayer(car);
+  map.addLayer(trees, 'poi'); map.addLayer(car);
   map.on('click', 'alt', (e) => { if (S.view === 'route') choose(+e.features[0].properties.i); });
   setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 6000);
   ready = true; if (S.routes.length) draw(true);
@@ -140,7 +141,7 @@ const fit = () => { const b = new maplibregl.LngLatBounds(); S.routes.forEach((r
 let grow = 0;
 const gradient = (k) => { const v = k >= 1 ? null : (c) => ['step', ['line-progress'], c, Math.max(1e-4, k), 'rgba(0,0,0,0)']; map.setPaintProperty('route', 'line-gradient', v && v(C.route)); map.setPaintProperty('route-ink', 'line-gradient', v && v(C.deep)); map.setLayoutProperty('chev', 'visibility', v ? 'none' : 'visible'); };
 const draw = (anim) => {
-  if (!ready) return; const r = cur(), id = ++grow;
+  if (!ready) return; const r = cur(), id = ++grow; trees.setRoute(r ? r.path.pts : null);
   map.getSource('alt').setData(fc(...S.routes.map((q, i) => line(q.path.pts, { i })).filter((_, i) => i !== S.pick)));
   map.getSource('done').setData(fc()); if (!r) { map.getSource('route').setData(fc()); return; }
   gradient(anim && !calm ? 0 : 1); map.getSource('route').setData(fc(line(r.path.pts)));
@@ -230,5 +231,5 @@ const reroute = async (D, me, h) => {
   try { const [r] = await N.route(me, S.b, S.mode, h, true); if (S.drive !== D) return; setRoutes([r]); options(); draw(); Object.assign(D, { r, s: 0, target: 0, i: 1, said: {}, off: 0, tFix: performance.now() }); } catch { if (S.drive === D) toast('Chưa tính lại được đường, sẽ thử lại.'); }
 };
 home(); show('home');
-if (window.__TEST__) Object.assign(window.__TEST__, { S, map, car, fix, begin });
+if (window.__TEST__) Object.assign(window.__TEST__, { S, map, car, trees, fix, begin });
 })();
