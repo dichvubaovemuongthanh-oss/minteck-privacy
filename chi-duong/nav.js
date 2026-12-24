@@ -102,7 +102,7 @@ window.Nav = (() => {
     return m && ok(m[1], m[2]);
   };
 
-  const meters = (m) => m < 1000 ? `${m < 100 ? Math.max(0, Math.round(m / 10) * 10) : Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`;
+  const meters = (m) => m < 975 ? `${m < 100 ? Math.max(0, Math.round(m / 10) * 10) : Math.round(m / 50) * 50} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`;
   const spoken = (m) => { const t = meters(m); return t.endsWith(' km') ? t.replace(' km', ' ki lô mét') : t.replace(' m', ' mét'); };
   const time = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? ' ' + (m % 60) + "'" : ''}`; };
   return { dist, bearing, Path, decode, route, search, reverse, parse, meters, spoken, time, fromValhalla, fromOsrm };
